@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_0d7mfk5"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.39.0"
+                  modeler:executionPlatform="Camunda Platform"
+                  modeler:executionPlatformVersion="7.23.0">
+
+  <bpmn:collaboration id="Collaboration_0fyg8ca">
+    <bpmn:participant id="Participant_06sydty" name="Process" processRef="Process" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process" 
+              name="credit_process" 
+              isExecutable="true"
+              camunda:historyTimeToLive="30">
+    <bpmn:startEvent id="StartEvent_1" name="Start Event">
+      <bpmn:outgoing>Flow_0nsv84a</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <!-- CLIENT TASK -->
+    <bpmn:userTask id="Activity_0em59o7" name="Credit Requirement" camunda:candidateGroups="COMITENT">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="requestedAmount"
+                             label="Requested Amount (€)"
+                             type="long" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0nsv84a</bpmn:incoming>
+      <bpmn:outgoing>Flow_1un2goe</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <!-- BANK TASK -->
+    <bpmn:userTask id="Activity_1mq2gqb" name="Credit Approval" camunda:candidateGroups="BANK">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="requestedAmount"
+                             label="Requested Amount (€)"
+                             type="long">
+            <camunda:properties>
+              <camunda:property id="readonly" value="true" />
+            </camunda:properties>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1un2goe</bpmn:incoming>
+      <bpmn:outgoing>Flow_019f3x9</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:endEvent id="Event_1dkzv79" name="End Event">
+      <bpmn:incoming>Flow_019f3x9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- SEQUENCE FLOWS -->
+    <bpmn:sequenceFlow id="Flow_0nsv84a" sourceRef="StartEvent_1" targetRef="Activity_0em59o7" />
+    <bpmn:sequenceFlow id="Flow_1un2goe" sourceRef="Activity_0em59o7" targetRef="Activity_1mq2gqb" />
+    <bpmn:sequenceFlow id="Flow_019f3x9" sourceRef="Activity_1mq2gqb" targetRef="Event_1dkzv79" />
+
+  </bpmn:process>
+
+  <!-- DIAGRAM -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0fyg8ca">
+      <bpmndi:BPMNShape id="Participant_06sydty_di" bpmnElement="Participant_06sydty" isHorizontal="true">
+        <dc:Bounds x="160" y="70" width="632" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="294" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0em59o7_di" bpmnElement="Activity_0em59o7">
+        <dc:Bounds x="382" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1mq2gqb_di" bpmnElement="Activity_1mq2gqb">
+        <dc:Bounds x="542" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1dkzv79_di" bpmnElement="Event_1dkzv79">
+        <dc:Bounds x="704" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0nsv84a_di" bpmnElement="Flow_0nsv84a">
+        <di:waypoint x="330" y="180" />
+        <di:waypoint x="382" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1un2goe_di" bpmnElement="Flow_1un2goe">
+        <di:waypoint x="482" y="180" />
+        <di:waypoint x="542" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_019f3x9_di" bpmnElement="Flow_019f3x9">
+        <di:waypoint x="642" y="180" />
+        <di:waypoint x="704" y="180" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+</bpmn:definitions>

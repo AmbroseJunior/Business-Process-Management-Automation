@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Appt_Final" targetNamespace="http://example.com/appt-final" exporter="Camunda Modeler" exporterVersion="5.39.0">
+  <bpmn:message id="mApptReq" name="Appt request" />
+  <bpmn:message id="mApptOK" name="Confirmed" />
+  <bpmn:message id="mApptNo" name="Rejected" />
+  <bpmn:message id="mReminder" name="Reminder" />
+  <bpmn:message id="mAttend" name="Attend" />
+  <bpmn:message id="mCancel" name="Cancel" />
+  <bpmn:message id="mInvoice" name="Invoice" />
+  <bpmn:collaboration id="Collab_Appt">
+    <bpmn:participant id="Pool_Patient" name="Patient" processRef="Proc_Patient" />
+    <bpmn:participant id="Pool_Clinic" name="Clinic" processRef="Proc_Clinic" />
+    <bpmn:messageFlow id="mf_req" name="Appt request" sourceRef="pat_send_req" targetRef="cl_start" />
+    <bpmn:messageFlow id="mf_ok" name="Confirmed" sourceRef="rcp_send_ok" targetRef="pat_recv_ok" />
+    <bpmn:messageFlow id="mf_no" name="Rejected" sourceRef="cl_end_no" targetRef="pat_recv_no" />
+    <bpmn:messageFlow id="mf_rem" name="Reminder" sourceRef="sys_throw_rem" targetRef="pat_recv_rem" />
+    <bpmn:messageFlow id="mf_attend" name="Attend" sourceRef="pat_send_attend" targetRef="doc_recv_attend" />
+    <bpmn:messageFlow id="mf_cancel" name="Cancel" sourceRef="pat_send_cancel" targetRef="doc_cancel_boundary" />
+    <bpmn:messageFlow id="mf_invoice" name="Invoice" sourceRef="fin_throw_invoice" targetRef="pat_recv_invoice" />
+    <bpmn:messageFlow id="Flow_1q9xk26" sourceRef="Activity_0n06qn5" targetRef="pat_recv_no" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_Patient" isExecutable="false">
+    <bpmn:endEvent id="pat_end" name="End">
+      <bpmn:incoming>sf_p12</bpmn:incoming>
+      <bpmn:incoming>sf_p13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="pat_start" name="Start" />
+    <bpmn:userTask id="pat_request" name="Request appointment">
+      <bpmn:incoming>sf_p1</bpmn:incoming>
+      <bpmn:outgoing>sf_p2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="pat_send_req" name="Send request">
+      <bpmn:incoming>sf_p2</bpmn:incoming>
+      <bpmn:outgoing>sf_p3</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mApptReq" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="pat_recv_invoice" name="Invoice">
+      <bpmn:incoming>sf_p11</bpmn:incoming>
+      <bpmn:outgoing>sf_p13</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mInvoice" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="pat_send_attend" name="Attend">
+      <bpmn:incoming>Flow_0dph0xz</bpmn:incoming>
+      <bpmn:outgoing>sf_p11</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mAttend" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="pat_recv_rem" name="Reminder">
+      <bpmn:incoming>sf_p6</bpmn:incoming>
+      <bpmn:outgoing>sf_p8</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mReminder" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="pat_end_rej" name="End (Rejected)">
+      <bpmn:incoming>sf_p7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:eventBasedGateway id="pat_wait" name="Wait reply">
+      <bpmn:incoming>sf_p3</bpmn:incoming>
+      <bpmn:outgoing>sf_p4</bpmn:outgoing>
+      <bpmn:outgoing>sf_p5</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="pat_recv_no" name="Rejected">
+      <bpmn:incoming>sf_p5</bpmn:incoming>
+      <bpmn:outgoing>sf_p7</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mApptNo" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="pat_recv_ok" name="Confirmed">
+      <bpmn:incoming>sf_p4</bpmn:incoming>
+      <bpmn:outgoing>sf_p6</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mApptOK" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="sf_p12" sourceRef="pat_send_cancel" targetRef="pat_end" />
+    <bpmn:sequenceFlow id="sf_p13" sourceRef="pat_recv_invoice" targetRef="pat_end" />
+    <bpmn:sequenceFlow id="sf_p1" sourceRef="pat_start" targetRef="pat_request" />
+    <bpmn:sequenceFlow id="sf_p2" sourceRef="pat_request" targetRef="pat_send_req" />
+    <bpmn:sequenceFlow id="sf_p3" sourceRef="pat_send_req" targetRef="pat_wait" />
+    <bpmn:sequenceFlow id="sf_p11" sourceRef="pat_send_attend" targetRef="pat_recv_invoice" />
+    <bpmn:sequenceFlow id="sf_p8" sourceRef="pat_recv_rem" targetRef="pat_wait_act" />
+    <bpmn:sequenceFlow id="sf_p6" sourceRef="pat_recv_ok" targetRef="pat_recv_rem" />
+    <bpmn:sequenceFlow id="sf_p7" sourceRef="pat_recv_no" targetRef="pat_end_rej" />
+    <bpmn:sequenceFlow id="sf_p4" sourceRef="pat_wait" targetRef="pat_recv_ok" />
+    <bpmn:sequenceFlow id="sf_p5" sourceRef="pat_wait" targetRef="pat_recv_no" />
+    <bpmn:exclusiveGateway id="pat_wait_act" name="Attend or Cancel">
+      <bpmn:incoming>sf_p8</bpmn:incoming>
+      <bpmn:outgoing>Flow_0dph0xz</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0unnnmb</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0dph0xz" sourceRef="pat_wait_act" targetRef="pat_send_attend" />
+    <bpmn:sequenceFlow id="Flow_0unnnmb" sourceRef="pat_wait_act" targetRef="pat_send_cancel" />
+    <bpmn:intermediateThrowEvent id="pat_send_cancel" name="Cancel">
+      <bpmn:incoming>Flow_0unnnmb</bpmn:incoming>
+      <bpmn:outgoing>sf_p12</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mCancel" />
+    </bpmn:intermediateThrowEvent>
+  </bpmn:process>
+  <bpmn:process id="Proc_Clinic" isExecutable="true">
+    <bpmn:laneSet id="ls_clinic">
+      <bpmn:lane id="lane_fin" name="Finance">
+        <bpmn:flowNodeRef>fin_generate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fin_throw_invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cl_end_billed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_doc" name="Doctor">
+        <bpmn:flowNodeRef>doc_recv_attend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>doc_cancel_boundary</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cl_end_cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>doc_consult</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cl_or</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_rec" name="Receptionist/System">
+        <bpmn:flowNodeRef>cl_end_no</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cl_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cl_and</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sys_throw_rem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cl_xor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rcp_check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sys_send</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sys_timer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rcp_update_cal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rcp_send_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0n06qn5</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:endEvent id="cl_end_no" name="End (Rejected)">
+      <bpmn:incoming>sf_no_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="sf_no" sourceRef="cl_xor" targetRef="cl_end_no" />
+    <bpmn:sequenceFlow id="sf_no_end" sourceRef="cl_end_no" targetRef="cl_end_no" />
+    <bpmn:startEvent id="cl_start" name="Start (request)">
+      <bpmn:outgoing>sf_c1</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mApptReq" />
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="cl_and" name="AND">
+      <bpmn:incoming>sf_c3</bpmn:incoming>
+      <bpmn:outgoing>sf_b1</bpmn:outgoing>
+      <bpmn:outgoing>sf_b2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateCatchEvent id="doc_recv_attend" name="Attend (message)">
+      <bpmn:outgoing>sf_c4</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mAttend" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="sys_throw_rem" name="Throw reminder">
+      <bpmn:messageEventDefinition messageRef="mReminder" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:exclusiveGateway id="cl_xor" name="Slot available?">
+      <bpmn:incoming>sf_c2</bpmn:incoming>
+      <bpmn:outgoing>sf_yes</bpmn:outgoing>
+      <bpmn:outgoing>sf_no</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0lynm6p</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="rcp_check" name="Check availability">
+      <bpmn:incoming>sf_c1</bpmn:incoming>
+      <bpmn:outgoing>sf_c2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="fin_generate" name="Generate invoice">
+      <bpmn:incoming>sf_or_done</bpmn:incoming>
+      <bpmn:outgoing>sf_fin_msg</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="fin_throw_invoice" name="Invoice message">
+      <bpmn:incoming>sf_fin_msg</bpmn:incoming>
+      <bpmn:outgoing>sf_fin_end</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="mInvoice" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="doc_cancel_boundary" name="Cancel before">
+      <bpmn:outgoing>sf_cancel_end</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_08h9i8n" messageRef="mCancel" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="cl_end_cancel" name="End (Canceled)">
+      <bpmn:incoming>sf_cancel_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="doc_consult" name="Consultation">
+      <bpmn:incoming>sf_c4</bpmn:incoming>
+      <bpmn:outgoing>sf_c5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:inclusiveGateway id="cl_or" name="Outcome">
+      <bpmn:incoming>sf_c5</bpmn:incoming>
+      <bpmn:outgoing>sf_or_done</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:endEvent id="cl_end_billed" name="End (Completed with billing)">
+      <bpmn:incoming>sf_fin_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="sf_c1" sourceRef="cl_start" targetRef="rcp_check" />
+    <bpmn:sequenceFlow id="sf_c3" sourceRef="rcp_send_ok" targetRef="cl_and" />
+    <bpmn:sequenceFlow id="sf_b1" sourceRef="cl_and" targetRef="sys_send" />
+    <bpmn:sequenceFlow id="sf_b2" sourceRef="cl_and" targetRef="rcp_update_cal" />
+    <bpmn:sequenceFlow id="sf_cal_done" sourceRef="rcp_update_cal" targetRef="doc_recv_attend" />
+    <bpmn:sequenceFlow id="sf_c4" sourceRef="doc_recv_attend" targetRef="doc_consult" />
+    <bpmn:sequenceFlow id="sf_yes" sourceRef="cl_xor" targetRef="rcp_send_ok" />
+    <bpmn:sequenceFlow id="sf_c2" sourceRef="rcp_check" targetRef="cl_xor" />
+    <bpmn:sequenceFlow id="sf_or_done" sourceRef="cl_or" targetRef="fin_generate" />
+    <bpmn:sequenceFlow id="sf_fin_msg" sourceRef="fin_generate" targetRef="fin_throw_invoice" />
+    <bpmn:sequenceFlow id="sf_fin_end" sourceRef="fin_throw_invoice" targetRef="cl_end_billed" />
+    <bpmn:sequenceFlow id="sf_cancel_end" sourceRef="doc_cancel_boundary" targetRef="cl_end_cancel" />
+    <bpmn:sequenceFlow id="sf_c5" sourceRef="doc_consult" targetRef="cl_or" />
+    <bpmn:serviceTask id="sys_send" name="Send reminder">
+      <bpmn:incoming>sf_b1</bpmn:incoming>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="sys_timer" name="Reminder before appointment" cancelActivity="false" attachedToRef="sys_send">
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="rcp_update_cal" name="Update calendar">
+      <bpmn:incoming>sf_b2</bpmn:incoming>
+      <bpmn:outgoing>sf_cal_done</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_0lynm6p" sourceRef="cl_xor" targetRef="Activity_0n06qn5" />
+    <bpmn:userTask id="rcp_send_ok" name="Confirm appointment">
+      <bpmn:incoming>sf_yes</bpmn:incoming>
+      <bpmn:outgoing>sf_c3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_0n06qn5" name="cancel appointment">
+      <bpmn:incoming>Flow_0lynm6p</bpmn:incoming>
+    </bpmn:userTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_Appt">
+    <bpmndi:BPMNPlane id="Plane_Appt" bpmnElement="Collab_Appt">
+      <bpmndi:BPMNShape id="sh_pool_pat" bpmnElement="Pool_Patient" isHorizontal="true">
+        <omgdc:Bounds x="220" y="80" width="1720" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_end" bpmnElement="pat_end">
+        <omgdc:Bounds x="1622" y="410" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1630" y="456" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_start" bpmnElement="pat_start">
+        <omgdc:Bounds x="272" y="472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="278" y="508" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_request" bpmnElement="pat_request">
+        <omgdc:Bounds x="350" y="460" width="220" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_send_req" bpmnElement="pat_send_req">
+        <omgdc:Bounds x="602" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="647.5" y="273" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_recv_invoice" bpmnElement="pat_recv_invoice">
+        <omgdc:Bounds x="1372" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1372" y="328" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_send_attend" bpmnElement="pat_send_attend">
+        <omgdc:Bounds x="1202" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1204" y="268" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_recv_rem" bpmnElement="pat_recv_rem">
+        <omgdc:Bounds x="992" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="985" y="258" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_end_rej" bpmnElement="pat_end_rej">
+        <omgdc:Bounds x="812" y="572" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="793" y="608" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_wait" bpmnElement="pat_wait">
+        <omgdc:Bounds x="670" y="408" width="40" height="40" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="720" y="421" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_recv_no" bpmnElement="pat_recv_no">
+        <omgdc:Bounds x="812" y="450" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="808" y="426" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_recv_ok" bpmnElement="pat_recv_ok">
+        <omgdc:Bounds x="812" y="335" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="857.5" y="346" width="51" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0vnawtg_di" bpmnElement="pat_wait_act" isMarkerVisible="true">
+        <omgdc:Bounds x="1110" y="390" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1160" y="403" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_pat_send_cancel" bpmnElement="pat_send_cancel">
+        <omgdc:Bounds x="1242" y="492" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1242" y="538" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="ed_sf_p12" bpmnElement="sf_p12">
+        <omgdi:waypoint x="1278" y="510" />
+        <omgdi:waypoint x="1445" y="510" />
+        <omgdi:waypoint x="1445" y="428" />
+        <omgdi:waypoint x="1622" y="428" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p13" bpmnElement="sf_p13">
+        <omgdi:waypoint x="1408" y="300" />
+        <omgdi:waypoint x="1640" y="300" />
+        <omgdi:waypoint x="1640" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p1" bpmnElement="sf_p1">
+        <omgdi:waypoint x="308" y="489" />
+        <omgdi:waypoint x="350" y="489" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p2" bpmnElement="sf_p2">
+        <omgdi:waypoint x="460" y="460" />
+        <omgdi:waypoint x="460" y="278" />
+        <omgdi:waypoint x="602" y="278" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p3" bpmnElement="sf_p3">
+        <omgdi:waypoint x="620" y="298" />
+        <omgdi:waypoint x="620" y="428" />
+        <omgdi:waypoint x="670" y="428" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p11" bpmnElement="sf_p11">
+        <omgdi:waypoint x="1238" y="310" />
+        <omgdi:waypoint x="1305" y="310" />
+        <omgdi:waypoint x="1305" y="300" />
+        <omgdi:waypoint x="1372" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p8" bpmnElement="sf_p8">
+        <omgdi:waypoint x="1028" y="300" />
+        <omgdi:waypoint x="1050" y="300" />
+        <omgdi:waypoint x="1050" y="410" />
+        <omgdi:waypoint x="1115" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p6" bpmnElement="sf_p6">
+        <omgdi:waypoint x="830" y="335" />
+        <omgdi:waypoint x="830" y="300" />
+        <omgdi:waypoint x="992" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p7" bpmnElement="sf_p7">
+        <omgdi:waypoint x="830" y="486" />
+        <omgdi:waypoint x="830" y="572" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p4" bpmnElement="sf_p4">
+        <omgdi:waypoint x="690" y="408" />
+        <omgdi:waypoint x="690" y="353" />
+        <omgdi:waypoint x="812" y="353" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_p5" bpmnElement="sf_p5">
+        <omgdi:waypoint x="690" y="448" />
+        <omgdi:waypoint x="690" y="468" />
+        <omgdi:waypoint x="812" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0dph0xz_di" bpmnElement="Flow_0dph0xz">
+        <omgdi:waypoint x="1135" y="390" />
+        <omgdi:waypoint x="1135" y="310" />
+        <omgdi:waypoint x="1202" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0unnnmb_di" bpmnElement="Flow_0unnnmb">
+        <omgdi:waypoint x="1135" y="440" />
+        <omgdi:waypoint x="1135" y="510" />
+        <omgdi:waypoint x="1242" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="sh_pool_cli" bpmnElement="Pool_Clinic" isHorizontal="true">
+        <omgdc:Bounds x="220" y="680" width="1720" height="800" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sh_lane_rec" bpmnElement="lane_rec" isHorizontal="true">
+        <omgdc:Bounds x="240" y="700" width="1680" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sh_lane_doc" bpmnElement="lane_doc" isHorizontal="true">
+        <omgdc:Bounds x="240" y="940" width="1680" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sh_lane_fin" bpmnElement="lane_fin" isHorizontal="true">
+        <omgdc:Bounds x="240" y="1200" width="1680" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_cl_start" bpmnElement="cl_start">
+        <omgdc:Bounds x="280" y="760" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="263" y="796" width="71" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_cl_and" bpmnElement="cl_and">
+        <omgdc:Bounds x="880" y="758" width="40" height="40" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="929.5" y="771" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_doc_recv_attend" bpmnElement="doc_recv_attend">
+        <omgdc:Bounds x="320" y="1010" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="222.5" y="1021" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_sys_throw_rem" bpmnElement="sys_throw_rem">
+        <omgdc:Bounds x="1362" y="852" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1341" y="888" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_cl_xor" bpmnElement="cl_xor" isMarkerVisible="true">
+        <omgdc:Bounds x="630" y="758" width="40" height="40" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="614" y="734" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_rcp_check" bpmnElement="rcp_check">
+        <omgdc:Bounds x="370" y="770" width="220" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_fin_generate" bpmnElement="fin_generate">
+        <omgdc:Bounds x="320" y="1320" width="240" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_fin_throw_invoice" bpmnElement="fin_throw_invoice">
+        <omgdc:Bounds x="960" y="1332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="936" y="1308" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1v8df8l_di" bpmnElement="doc_cancel_boundary">
+        <omgdc:Bounds x="1342" y="1142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1318" y="1177" width="69" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_cl_end_cancel" bpmnElement="cl_end_cancel">
+        <omgdc:Bounds x="1552" y="1134" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1532" y="1170" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_doc_consult" bpmnElement="doc_consult">
+        <omgdc:Bounds x="490" y="1020" width="240" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_cl_or" bpmnElement="cl_or">
+        <omgdc:Bounds x="910" y="1030" width="40" height="40" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="907.5" y="1006" width="45" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_cl_end_billed" bpmnElement="cl_end_billed">
+        <omgdc:Bounds x="1292" y="1272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1270" y="1308" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_sys_send" bpmnElement="sys_send">
+        <omgdc:Bounds x="950" y="860" width="220" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_rcp_update_cal" bpmnElement="rcp_update_cal">
+        <omgdc:Bounds x="970" y="700" width="220" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_rcp_send_ok" bpmnElement="rcp_send_ok">
+        <omgdc:Bounds x="640" y="870" width="220" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0n06qn5_di" bpmnElement="Activity_0n06qn5">
+        <omgdc:Bounds x="700" y="720" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_sys_timer" bpmnElement="sys_timer">
+        <omgdc:Bounds x="1050" y="850" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1027" y="886" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="ed_sf_c1" bpmnElement="sf_c1">
+        <omgdi:waypoint x="316" y="777" />
+        <omgdi:waypoint x="343" y="777" />
+        <omgdi:waypoint x="343" y="809" />
+        <omgdi:waypoint x="370" y="809" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_c3" bpmnElement="sf_c3">
+        <omgdi:waypoint x="830" y="870" />
+        <omgdi:waypoint x="830" y="776" />
+        <omgdi:waypoint x="882" y="776" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_b1" bpmnElement="sf_b1">
+        <omgdi:waypoint x="900" y="798" />
+        <omgdi:waypoint x="900" y="890" />
+        <omgdi:waypoint x="950" y="890" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_b2" bpmnElement="sf_b2">
+        <omgdi:waypoint x="900" y="758" />
+        <omgdi:waypoint x="900" y="736" />
+        <omgdi:waypoint x="970" y="736" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_cal_done" bpmnElement="sf_cal_done">
+        <omgdi:waypoint x="1190" y="730" />
+        <omgdi:waypoint x="1270" y="730" />
+        <omgdi:waypoint x="1270" y="960" />
+        <omgdi:waypoint x="338" y="960" />
+        <omgdi:waypoint x="338" y="1010" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_c4" bpmnElement="sf_c4">
+        <omgdi:waypoint x="356" y="1027" />
+        <omgdi:waypoint x="423" y="1027" />
+        <omgdi:waypoint x="423" y="1060" />
+        <omgdi:waypoint x="490" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_yes" bpmnElement="sf_yes">
+        <omgdi:waypoint x="650" y="798" />
+        <omgdi:waypoint x="650" y="850" />
+        <omgdi:waypoint x="750" y="850" />
+        <omgdi:waypoint x="750" y="870" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_c2" bpmnElement="sf_c2">
+        <omgdi:waypoint x="590" y="811" />
+        <omgdi:waypoint x="610" y="811" />
+        <omgdi:waypoint x="610" y="776" />
+        <omgdi:waypoint x="632" y="776" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_or_done" bpmnElement="sf_or_done">
+        <omgdi:waypoint x="930" y="1070" />
+        <omgdi:waypoint x="930" y="1260" />
+        <omgdi:waypoint x="440" y="1260" />
+        <omgdi:waypoint x="440" y="1320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_fin_msg" bpmnElement="sf_fin_msg">
+        <omgdi:waypoint x="560" y="1362" />
+        <omgdi:waypoint x="760" y="1362" />
+        <omgdi:waypoint x="760" y="1348" />
+        <omgdi:waypoint x="960" y="1348" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_fin_end" bpmnElement="sf_fin_end">
+        <omgdi:waypoint x="996" y="1350" />
+        <omgdi:waypoint x="1144" y="1350" />
+        <omgdi:waypoint x="1144" y="1290" />
+        <omgdi:waypoint x="1292" y="1290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_cancel_end" bpmnElement="sf_cancel_end">
+        <omgdi:waypoint x="1376" y="1152" />
+        <omgdi:waypoint x="1552" y="1152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_sf_c5" bpmnElement="sf_c5">
+        <omgdi:waypoint x="730" y="1062" />
+        <omgdi:waypoint x="820" y="1062" />
+        <omgdi:waypoint x="820" y="1048" />
+        <omgdi:waypoint x="912" y="1048" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lynm6p_di" bpmnElement="Flow_0lynm6p">
+        <omgdi:waypoint x="670" y="778" />
+        <omgdi:waypoint x="685" y="778" />
+        <omgdi:waypoint x="685" y="760" />
+        <omgdi:waypoint x="700" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_mf_req" bpmnElement="mf_req">
+        <omgdi:waypoint x="620" y="262" />
+        <omgdi:waypoint x="620" y="200" />
+        <omgdi:waypoint x="170" y="200" />
+        <omgdi:waypoint x="170" y="778" />
+        <omgdi:waypoint x="280" y="778" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="154" y="477" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_mf_ok" bpmnElement="mf_ok">
+        <omgdi:waypoint x="830" y="870" />
+        <omgdi:waypoint x="830" y="371" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="802" y="590" width="51" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_mf_rem" bpmnElement="mf_rem">
+        <omgdi:waypoint x="1380" y="852" />
+        <omgdi:waypoint x="1380" y="609" />
+        <omgdi:waypoint x="1010" y="609" />
+        <omgdi:waypoint x="1010" y="318" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="973" y="450" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_mf_attend" bpmnElement="mf_attend">
+        <omgdi:waypoint x="1220" y="328" />
+        <omgdi:waypoint x="1220" y="1160" />
+        <omgdi:waypoint x="338" y="1160" />
+        <omgdi:waypoint x="338" y="1046" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1215" y="721" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_mf_cancel" bpmnElement="mf_cancel">
+        <omgdi:waypoint x="1278" y="510" />
+        <omgdi:waypoint x="1490" y="510" />
+        <omgdi:waypoint x="1490" y="1070" />
+        <omgdi:waypoint x="1352" y="1070" />
+        <omgdi:waypoint x="1352" y="1144" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1483" y="773" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ed_mf_invoice" bpmnElement="mf_invoice">
+        <omgdi:waypoint x="978" y="1368" />
+        <omgdi:waypoint x="978" y="1410" />
+        <omgdi:waypoint x="1860" y="1410" />
+        <omgdi:waypoint x="1860" y="210" />
+        <omgdi:waypoint x="1390" y="210" />
+        <omgdi:waypoint x="1390" y="282" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1840" y="778" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1q9xk26_di" bpmnElement="Flow_1q9xk26">
+        <omgdi:waypoint x="750" y="720" />
+        <omgdi:waypoint x="750" y="530" />
+        <omgdi:waypoint x="890" y="530" />
+        <omgdi:waypoint x="890" y="468" />
+        <omgdi:waypoint x="848" y="468" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

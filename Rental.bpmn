@@ -1,0 +1,630 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Ajeto" targetNamespace="http://example.com/ajeto" exporter="Camunda Modeler" exporterVersion="5.39.0">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Part_Ajeto" name="AjeTO/ Site worker/ Warehouse clerk/Work Engineer/Finance" processRef="Proc_Ajeto" />
+    <bpmn:participant id="Part_Supplier" name="Supplier" processRef="Proc_Supplier" />
+    <bpmn:messageFlow id="MF1" name="Order / Availability" sourceRef="AJ_SendOrder" targetRef="SP_RcvOrder" />
+    <bpmn:messageFlow id="MF2" name="Unavailability" sourceRef="SP_No" targetRef="AJ_RcvNo" />
+    <bpmn:messageFlow id="MF3" name="Confirmation" sourceRef="SP_Yes" targetRef="AJ_RcvYes" />
+    <bpmn:messageFlow id="MF4" name="Deliver" sourceRef="SP_Deliver" targetRef="AJ_RcvDeliv" />
+    <bpmn:messageFlow id="MF5" name="Return" sourceRef="AJ_SendReturn" targetRef="SP_RcvReturn" />
+    <bpmn:messageFlow id="MF6" name="Invoice" sourceRef="SP_Invoice" targetRef="AJ_RcvInvoice" />
+    <bpmn:messageFlow id="MF7" name="Penalty" sourceRef="SP_Damage" targetRef="AJ_RcvPenalty" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_Ajeto" isExecutable="true">
+    <bpmn:laneSet id="Proc_Ajeto_LaneSet" />
+    <bpmn:exclusiveGateway id="AJ_GW_Approve" name="Engineer approves?" />
+    <bpmn:intermediateCatchEvent id="AJ_RcvYes" name="Receive confirm">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="AJ_Adjust" name="Adjust request" />
+    <bpmn:intermediateCatchEvent id="AJ_RcvDeliv" name="Receive delivery">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="AJ_Pay" name="Pay invoice" />
+    <bpmn:endEvent id="AJ_End" name="End" />
+    <bpmn:intermediateThrowEvent id="AJ_Cancel" name="Send cancel">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:eventBasedGateway id="AJ_EBG" name="Supplier response" />
+    <bpmn:serviceTask id="AJ_GenPO" name="Generate PO (IT)" />
+    <bpmn:intermediateCatchEvent id="AJ_RcvInvoice" name="Receive invoice">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="AJ_RetTimer" name="Return date">
+      <bpmn:timerEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="AJ_Accept" name="Accept equipment" />
+    <bpmn:intermediateThrowEvent id="AJ_SendReturn" name="Send return">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="AJ_RcvPenalty" name="Receive penalty">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="AJ_PayPenalty" name="Pay penalty" />
+    <bpmn:intermediateCatchEvent id="AJ_RcvNo" name="Receive unavailability">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="SF_A1" sourceRef="AJ_Start" targetRef="AJ_Sub" />
+    <bpmn:sequenceFlow id="SF_A2" sourceRef="AJ_Sub" targetRef="AJ_SendToEng" />
+    <bpmn:sequenceFlow id="SF_A3" sourceRef="AJ_SendToEng" targetRef="AJ_EngReview" />
+    <bpmn:sequenceFlow id="SF_A4" sourceRef="AJ_EngReview" targetRef="AJ_GW_Approve" />
+    <bpmn:sequenceFlow id="SF_A5N" name="No" sourceRef="AJ_GW_Approve" targetRef="AJ_Cancel" />
+    <bpmn:sequenceFlow id="SF_A5Y" name="Yes" sourceRef="AJ_GW_Approve" targetRef="AJ_SendOrder" />
+    <bpmn:sequenceFlow id="SF_A6A" name="Confirm" sourceRef="AJ_EBG" targetRef="AJ_RcvYes" />
+    <bpmn:sequenceFlow id="SF_A7" sourceRef="AJ_RcvYes" targetRef="AJ_GenPO" />
+    <bpmn:sequenceFlow id="SF_A6B2" sourceRef="AJ_RcvNo" targetRef="AJ_Adjust" />
+    <bpmn:sequenceFlow id="SF_A6B3" sourceRef="AJ_Adjust" targetRef="AJ_SendOrder" />
+    <bpmn:sequenceFlow id="SF_A8" sourceRef="AJ_GenPO" targetRef="AJ_RcvDeliv" />
+    <bpmn:sequenceFlow id="SF_A9" sourceRef="AJ_RcvDeliv" targetRef="AJ_Accept" />
+    <bpmn:sequenceFlow id="SF_A12" sourceRef="AJ_RcvInvoice" targetRef="AJ_Pay" />
+    <bpmn:sequenceFlow id="SF_A13" sourceRef="AJ_Pay" targetRef="AJ_End" />
+    <bpmn:sequenceFlow id="SF_A15" sourceRef="AJ_PayPenalty" targetRef="AJ_End" />
+    <bpmn:sequenceFlow id="SF_A6" sourceRef="AJ_SendOrder" targetRef="AJ_EBG" />
+    <bpmn:sequenceFlow id="SF_A5N2" sourceRef="AJ_Cancel" targetRef="AJ_EndCancel" />
+    <bpmn:sequenceFlow id="SF_A6B" name="Reject" sourceRef="AJ_EBG" targetRef="AJ_RcvNo" />
+    <bpmn:sequenceFlow id="SF_A10" sourceRef="AJ_Accept" targetRef="AJ_RetTimer" />
+    <bpmn:sequenceFlow id="SF_A11" sourceRef="AJ_RetTimer" targetRef="AJ_SendReturn" />
+    <bpmn:sequenceFlow id="SF_A14" sourceRef="AJ_RcvPenalty" targetRef="AJ_PayPenalty" />
+    <bpmn:endEvent id="AJ_EndCancel" name="End (canceled)" />
+    <bpmn:intermediateThrowEvent id="AJ_SendOrder" name="Order / Availability">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:startEvent id="AJ_Start" name="Start" />
+    <bpmn:userTask id="AJ_Sub" name="Create request" />
+    <bpmn:userTask id="AJ_SendToEng" name="Send to Work Engineer" />
+    <bpmn:userTask id="AJ_EngReview" name="Review &#38; approve" />
+  </bpmn:process>
+  <bpmn:process id="Proc_Supplier" isExecutable="true">
+    <bpmn:laneSet id="Proc_Supplier_LaneSet">
+      <bpmn:lane id="Lane_SupOps" name="Rental Agent / Logistics/Finance">
+        <bpmn:flowNodeRef>SP_GW</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_GW_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Deliver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_RcvReturn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Inspect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Damage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_End</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_No</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Yes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SP_RcvOrder</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:exclusiveGateway id="SP_GW" name="Available?" />
+    <bpmn:exclusiveGateway id="SP_GW_OK" name="OK?" />
+    <bpmn:intermediateThrowEvent id="SP_Deliver" name="Deliver">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="SP_RcvReturn" name="Receive return">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="SP_Inspect" name="Inspect" />
+    <bpmn:intermediateThrowEvent id="SP_Damage" name="Send damage/penalty">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="SP_OK" name="Send OK">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="SP_Invoice" name="Send invoice">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="SP_End" name="End" />
+    <bpmn:intermediateThrowEvent id="SP_No" name="Send unavailability">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:userTask id="SP_Check" name="Check availability">
+      <bpmn:incoming>Flow_0lksu41</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="SP_Yes" name="Send confirm">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:startEvent id="SP_Start" name="Start" />
+    <bpmn:intermediateCatchEvent id="SP_RcvOrder" name="Receive order">
+      <bpmn:outgoing>Flow_0lksu41</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="SF_S3" sourceRef="SP_Check" targetRef="SP_GW" />
+    <bpmn:sequenceFlow id="SF_S3N" name="No" sourceRef="SP_GW" targetRef="SP_No" />
+    <bpmn:sequenceFlow id="SF_S3Y" name="Yes" sourceRef="SP_GW" targetRef="SP_Yes" />
+    <bpmn:sequenceFlow id="SF_S7" sourceRef="SP_Inspect" targetRef="SP_GW_OK" />
+    <bpmn:sequenceFlow id="SF_S7Y" name="Yes" sourceRef="SP_GW_OK" targetRef="SP_OK" />
+    <bpmn:sequenceFlow id="SF_S7N" name="No" sourceRef="SP_GW_OK" targetRef="SP_Damage" />
+    <bpmn:sequenceFlow id="SF_S4" sourceRef="SP_Yes" targetRef="SP_Deliver" />
+    <bpmn:sequenceFlow id="SF_S5" sourceRef="SP_Deliver" targetRef="SP_RcvReturn" />
+    <bpmn:sequenceFlow id="SF_S6" sourceRef="SP_RcvReturn" targetRef="SP_Inspect" />
+    <bpmn:sequenceFlow id="SF_S9" sourceRef="SP_Damage" targetRef="SP_Invoice" />
+    <bpmn:sequenceFlow id="SF_S8" sourceRef="SP_OK" targetRef="SP_Invoice" />
+    <bpmn:sequenceFlow id="SF_S10" sourceRef="SP_Invoice" targetRef="SP_End" />
+    <bpmn:sequenceFlow id="Flow_0lksu41" sourceRef="SP_RcvOrder" targetRef="SP_Check" />
+    <bpmn:sequenceFlow id="SF_S1" sourceRef="SP_Start" targetRef="SP_RcvOrder" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_1">
+      <bpmndi:BPMNShape id="Part_Ajeto_di" bpmnElement="Part_Ajeto" isHorizontal="true">
+        <dc:Bounds x="340" y="200" width="2558" height="525" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_GW_Approve_di" bpmnElement="AJ_GW_Approve" isMarkerVisible="true">
+        <dc:Bounds x="1154" y="475" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1304" y="486" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_RcvYes_di" bpmnElement="AJ_RcvYes">
+        <dc:Bounds x="1682" y="395" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1839.5" y="482" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_Adjust_di" bpmnElement="AJ_Adjust">
+        <dc:Bounds x="1858" y="395" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_RcvDeliv_di" bpmnElement="AJ_RcvDeliv">
+        <dc:Bounds x="2034" y="315" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2063" y="365" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_Pay_di" bpmnElement="AJ_Pay">
+        <dc:Bounds x="2210" y="555" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_End_di" bpmnElement="AJ_End">
+        <dc:Bounds x="2738" y="555" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2798" y="531" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_Cancel_di" bpmnElement="AJ_Cancel">
+        <dc:Bounds x="1310" y="555" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1349" y="593" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_EBG_di" bpmnElement="AJ_EBG">
+        <dc:Bounds x="1530" y="475" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1430.5" y="493" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_GenPO_di" bpmnElement="AJ_GenPO">
+        <dc:Bounds x="1840" y="605" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_RcvInvoice_di" bpmnElement="AJ_RcvInvoice">
+        <dc:Bounds x="2030" y="475" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2057" y="433" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_RetTimer_di" bpmnElement="AJ_RetTimer">
+        <dc:Bounds x="2386" y="265" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2427" y="315" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_Accept_di" bpmnElement="AJ_Accept">
+        <dc:Bounds x="2210" y="265" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_SendReturn_di" bpmnElement="AJ_SendReturn">
+        <dc:Bounds x="2630" y="275" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2671" y="325" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_RcvPenalty_di" bpmnElement="AJ_RcvPenalty">
+        <dc:Bounds x="2386" y="425" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2416" y="401" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_PayPenalty_di" bpmnElement="AJ_PayPenalty">
+        <dc:Bounds x="2700" y="425" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_RcvNo_di" bpmnElement="AJ_RcvNo">
+        <dc:Bounds x="1682" y="265" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1720" y="315" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_EndCancel_di" bpmnElement="AJ_EndCancel">
+        <dc:Bounds x="1550" y="665" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1583" y="743" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_SendOrder_di" bpmnElement="AJ_SendOrder">
+        <dc:Bounds x="1310" y="325" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1336" y="375" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_Start_di" bpmnElement="AJ_Start">
+        <dc:Bounds x="400" y="345" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="458" y="395" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_Sub_di" bpmnElement="AJ_Sub">
+        <dc:Bounds x="620" y="445" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_SendToEng_di" bpmnElement="AJ_SendToEng">
+        <dc:Bounds x="790" y="510" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AJ_EngReview_di" bpmnElement="AJ_EngReview">
+        <dc:Bounds x="960" y="385" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_A1_di" bpmnElement="SF_A1">
+        <di:waypoint x="540" y="370" />
+        <di:waypoint x="583" y="370" />
+        <di:waypoint x="583" y="470" />
+        <di:waypoint x="620" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A2_di" bpmnElement="SF_A2">
+        <di:waypoint x="760" y="470" />
+        <di:waypoint x="860" y="470" />
+        <di:waypoint x="860" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A3_di" bpmnElement="SF_A3">
+        <di:waypoint x="930" y="535" />
+        <di:waypoint x="1030" y="535" />
+        <di:waypoint x="1030" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A4_di" bpmnElement="SF_A4">
+        <di:waypoint x="1100" y="410" />
+        <di:waypoint x="1224" y="410" />
+        <di:waypoint x="1224" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A5N_di" bpmnElement="SF_A5N">
+        <di:waypoint x="1224" y="525" />
+        <di:waypoint x="1224" y="580" />
+        <di:waypoint x="1310" y="580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1261" y="589" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A5Y_di" bpmnElement="SF_A5Y">
+        <di:waypoint x="1224" y="475" />
+        <di:waypoint x="1224" y="350" />
+        <di:waypoint x="1310" y="350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="401" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A6A_di" bpmnElement="SF_A6A">
+        <di:waypoint x="1600" y="525" />
+        <di:waypoint x="1600" y="600" />
+        <di:waypoint x="1752" y="600" />
+        <di:waypoint x="1752" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1583" y="585" width="39" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A7_di" bpmnElement="SF_A7">
+        <di:waypoint x="1752" y="490" />
+        <di:waypoint x="1752" y="630" />
+        <di:waypoint x="1840" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A6B2_di" bpmnElement="SF_A6B2">
+        <di:waypoint x="1822" y="290" />
+        <di:waypoint x="1890" y="290" />
+        <di:waypoint x="1890" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A6B3_di" bpmnElement="SF_A6B3">
+        <di:waypoint x="1928" y="395" />
+        <di:waypoint x="1928" y="140" />
+        <di:waypoint x="1669" y="140" />
+        <di:waypoint x="1669" y="350" />
+        <di:waypoint x="1450" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A8_di" bpmnElement="SF_A8">
+        <di:waypoint x="1980" y="630" />
+        <di:waypoint x="2007" y="630" />
+        <di:waypoint x="2007" y="340" />
+        <di:waypoint x="2034" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A9_di" bpmnElement="SF_A9">
+        <di:waypoint x="2174" y="340" />
+        <di:waypoint x="2192" y="340" />
+        <di:waypoint x="2192" y="290" />
+        <di:waypoint x="2210" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A12_di" bpmnElement="SF_A12">
+        <di:waypoint x="2170" y="500" />
+        <di:waypoint x="2190" y="500" />
+        <di:waypoint x="2190" y="580" />
+        <di:waypoint x="2210" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A13_di" bpmnElement="SF_A13">
+        <di:waypoint x="2280" y="605" />
+        <di:waypoint x="2280" y="690" />
+        <di:waypoint x="2808" y="690" />
+        <di:waypoint x="2808" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A15_di" bpmnElement="SF_A15">
+        <di:waypoint x="2840" y="450" />
+        <di:waypoint x="2930" y="450" />
+        <di:waypoint x="2930" y="535" />
+        <di:waypoint x="2874" y="556" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A6_di" bpmnElement="SF_A6">
+        <di:waypoint x="1450" y="350" />
+        <di:waypoint x="1600" y="350" />
+        <di:waypoint x="1600" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A5N2_di" bpmnElement="SF_A5N2">
+        <di:waypoint x="1450" y="580" />
+        <di:waypoint x="1478" y="580" />
+        <di:waypoint x="1478" y="690" />
+        <di:waypoint x="1550" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A6B_di" bpmnElement="SF_A6B">
+        <di:waypoint x="1600" y="475" />
+        <di:waypoint x="1600" y="290" />
+        <di:waypoint x="1682" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1580" y="303" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A10_di" bpmnElement="SF_A10">
+        <di:waypoint x="2350" y="290" />
+        <di:waypoint x="2386" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A11_di" bpmnElement="SF_A11">
+        <di:waypoint x="2526" y="290" />
+        <di:waypoint x="2578" y="290" />
+        <di:waypoint x="2578" y="300" />
+        <di:waypoint x="2630" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_A14_di" bpmnElement="SF_A14">
+        <di:waypoint x="2526" y="450" />
+        <di:waypoint x="2700" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Part_Supplier_di" bpmnElement="Part_Supplier" isHorizontal="true">
+        <dc:Bounds x="260" y="785" width="2515" height="520" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SupOps_di" bpmnElement="Lane_SupOps" isHorizontal="true">
+        <dc:Bounds x="260" y="775" width="2513" height="530" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_GW_di" bpmnElement="SP_GW" isMarkerVisible="true">
+        <dc:Bounds x="1023" y="990" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1173" y="1008" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_GW_OK_di" bpmnElement="SP_GW_OK" isMarkerVisible="true">
+        <dc:Bounds x="1903" y="990" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2052.5" y="1008" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Deliver_di" bpmnElement="SP_Deliver">
+        <dc:Bounds x="1375" y="890" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1428" y="940" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_RcvReturn_di" bpmnElement="SP_RcvReturn">
+        <dc:Bounds x="1551" y="1110" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1585" y="1058" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Inspect_di" bpmnElement="SP_Inspect">
+        <dc:Bounds x="1727" y="990" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Damage_di" bpmnElement="SP_Damage">
+        <dc:Bounds x="2025" y="900" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2005" y="841" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_OK_di" bpmnElement="SP_OK">
+        <dc:Bounds x="2025" y="1130" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2072" y="1208" width="46" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Invoice_di" bpmnElement="SP_Invoice">
+        <dc:Bounds x="2255" y="1000" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2293" y="1074" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_End_di" bpmnElement="SP_End">
+        <dc:Bounds x="2515" y="990" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2575" y="1040" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_No_di" bpmnElement="SP_No">
+        <dc:Bounds x="1225" y="1130" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1263" y="1091" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Check_di" bpmnElement="SP_Check">
+        <dc:Bounds x="785" y="1020" width="140" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Yes_di" bpmnElement="SP_Yes">
+        <dc:Bounds x="1135" y="880" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1258" y="948" width="65" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_Start_di" bpmnElement="SP_Start">
+        <dc:Bounds x="365" y="1020" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="423" y="1098" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SP_RcvOrder_di" bpmnElement="SP_RcvOrder">
+        <dc:Bounds x="575" y="1030" width="140" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="610" y="1118" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF_S3_di" bpmnElement="SF_S3">
+        <di:waypoint x="925" y="1045" />
+        <di:waypoint x="974" y="1045" />
+        <di:waypoint x="974" y="1015" />
+        <di:waypoint x="1023" y="1015" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S3N_di" bpmnElement="SF_S3N">
+        <di:waypoint x="1093" y="1040" />
+        <di:waypoint x="1093" y="1155" />
+        <di:waypoint x="1225" y="1155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1147" y="1118" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S3Y_di" bpmnElement="SF_S3Y">
+        <di:waypoint x="1093" y="990" />
+        <di:waypoint x="1093" y="905" />
+        <di:waypoint x="1135" y="905" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1076" y="908" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S7_di" bpmnElement="SF_S7">
+        <di:waypoint x="1867" y="1015" />
+        <di:waypoint x="1903" y="1015" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S7Y_di" bpmnElement="SF_S7Y">
+        <di:waypoint x="1973" y="1040" />
+        <di:waypoint x="1973" y="1155" />
+        <di:waypoint x="2025" y="1155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1992" y="1145" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S7N_di" bpmnElement="SF_S7N">
+        <di:waypoint x="1973" y="990" />
+        <di:waypoint x="1973" y="905" />
+        <di:waypoint x="2028" y="905" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1998" y="895" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S4_di" bpmnElement="SF_S4">
+        <di:waypoint x="1275" y="905" />
+        <di:waypoint x="1325" y="905" />
+        <di:waypoint x="1325" y="915" />
+        <di:waypoint x="1375" y="915" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S5_di" bpmnElement="SF_S5">
+        <di:waypoint x="1515" y="915" />
+        <di:waypoint x="1533" y="915" />
+        <di:waypoint x="1533" y="1135" />
+        <di:waypoint x="1551" y="1135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S6_di" bpmnElement="SF_S6">
+        <di:waypoint x="1691" y="1135" />
+        <di:waypoint x="1709" y="1135" />
+        <di:waypoint x="1709" y="1015" />
+        <di:waypoint x="1727" y="1015" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S9_di" bpmnElement="SF_S9">
+        <di:waypoint x="2165" y="925" />
+        <di:waypoint x="2305" y="925" />
+        <di:waypoint x="2305" y="958" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S8_di" bpmnElement="SF_S8">
+        <di:waypoint x="2165" y="1155" />
+        <di:waypoint x="2345" y="1155" />
+        <di:waypoint x="2345" y="1092" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S10_di" bpmnElement="SF_S10">
+        <di:waypoint x="2395" y="1025" />
+        <di:waypoint x="2455" y="1025" />
+        <di:waypoint x="2455" y="1015" />
+        <di:waypoint x="2515" y="1015" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lksu41_di" bpmnElement="Flow_0lksu41">
+        <di:waypoint x="715" y="1055" />
+        <di:waypoint x="750" y="1055" />
+        <di:waypoint x="750" y="1045" />
+        <di:waypoint x="785" y="1045" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF_S1_di" bpmnElement="SF_S1">
+        <di:waypoint x="505" y="1045" />
+        <di:waypoint x="540" y="1045" />
+        <di:waypoint x="540" y="1055" />
+        <di:waypoint x="575" y="1055" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF4_di" bpmnElement="MF4">
+        <di:waypoint x="1445" y="845" />
+        <di:waypoint x="1445" y="760" />
+        <di:waypoint x="3130" y="760" />
+        <di:waypoint x="3130" y="80" />
+        <di:waypoint x="2104" y="80" />
+        <di:waypoint x="2104" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3127" y="408" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF5_di" bpmnElement="MF5">
+        <di:waypoint x="2770" y="300" />
+        <di:waypoint x="3010" y="300" />
+        <di:waypoint x="3010" y="1270" />
+        <di:waypoint x="1621" y="1270" />
+        <di:waypoint x="1621" y="1205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3008" y="771" width="34" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF7_di" bpmnElement="MF7">
+        <di:waypoint x="2095" y="855" />
+        <di:waypoint x="2095" y="800" />
+        <di:waypoint x="2456" y="800" />
+        <di:waypoint x="2456" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2263" y="808" width="38" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF6_di" bpmnElement="MF6">
+        <di:waypoint x="2325" y="955" />
+        <di:waypoint x="2325" y="867" />
+        <di:waypoint x="2100" y="867" />
+        <di:waypoint x="2100" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2192" y="876" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF2_di" bpmnElement="MF2">
+        <di:waypoint x="1365" y="1155" />
+        <di:waypoint x="1498" y="1155" />
+        <di:waypoint x="1498" y="120" />
+        <di:waypoint x="1752" y="120" />
+        <di:waypoint x="1752" y="220" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1480" y="619" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF1_di" bpmnElement="MF1">
+        <di:waypoint x="1380" y="280" />
+        <di:waypoint x="1380" y="250" />
+        <di:waypoint x="180" y="250" />
+        <di:waypoint x="180" y="910" />
+        <di:waypoint x="645" y="910" />
+        <di:waypoint x="645" y="985" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="151" y="567" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF3_di" bpmnElement="MF3">
+        <di:waypoint x="1205" y="835" />
+        <di:waypoint x="1205" y="230" />
+        <di:waypoint x="1540" y="230" />
+        <di:waypoint x="1540" y="420" />
+        <di:waypoint x="1682" y="420" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1189" y="520" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
