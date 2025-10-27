@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_Gifting" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.39.0">
+  <bpmn:error id="Error_0all798" name="Error_2dq5lev" errorCode="" />
+  <bpmn:message id="Message_ChildsTum" name="child says your tum!" />
+  <bpmn:message id="Message_ThankYou" name="Thank you note" />
+  <bpmn:collaboration id="Collaboration_1h2zavw">
+    <bpmn:participant id="Participant_0hcdn4c" name="Santa Gift Process" processRef="Process_Gifting" />
+    <bpmn:participant id="Participant_0awjt0a" name="Grandp Frost Gift Preparatiopn" processRef="Process_07tbkhc" />
+    <bpmn:messageFlow id="Flow_0mq6x9f" name="child says your tum!" sourceRef="Event_05or23q" targetRef="Event_08mbgu9" messageRef="Message_ChildsTum" />
+    <bpmn:messageFlow id="Flow_012owcg" name="Thank you note" sourceRef="Event_0ein4ih" targetRef="Event_11uzfe7" messageRef="Message_ThankYou" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Gifting" name="Santa Gifting Process" isExecutable="true" camunda:historyTimeToLive="30">
+    <bpmn:startEvent id="StartEvent_1" name="Start Gifting Preparation">
+      <bpmn:documentation>Process begins when Santa’s gift preparation period starts.</bpmn:documentation>
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_EnterStock" name="Elf: Enter Stock Counts" camunda:assignee="elf" camunda:candidateGroups="ELF_TEAM">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="stockCars" label="Number of Cars in Stock" type="long" defaultValue="50">
+            <camunda:properties />
+            <camunda:validation />
+          </camunda:formField>
+          <camunda:formField id="stockDolls" label="Number of Dolls in Stock lo" type="long" defaultValue="50" />
+        </camunda:formData>
+        <camunda:taskListener event="create">
+          <camunda:script scriptFormat="javascript">print("Elf has entered stock counts successfully.");</camunda:script>
+        </camunda:taskListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EnterChildren" name="Clerk: Enter Number of Children" camunda:assignee="santa" camunda:candidateGroups="SANTA_CLAUS">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="boys" label="Number of Boys" type="long" defaultValue="40" />
+          <camunda:formField id="girls" label="Number of Girls" type="long" defaultValue="35" />
+        </camunda:formData>
+        <camunda:taskListener event="create">
+          <camunda:script scriptFormat="javascript">print("Santa has entered the total number of children.");</camunda:script>
+        </camunda:taskListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_CheckStock" name="Check Toy Stock" camunda:class="org.camunda.gifting.CheckToyStock">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_1x68k5z</bpmn:incoming>
+      <bpmn:outgoing>Flow_0fv4b3b</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_089ag7d" name="Enough Toys?">
+      <bpmn:documentation>Checks whether there are enough toys in stock to fulfill all children’s gifts.</bpmn:documentation>
+      <bpmn:incoming>Flow_0fv4b3b</bpmn:incoming>
+      <bpmn:outgoing>Flow_1vuef3z</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1vcf714</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_12thv16" name="Confirm Stock" camunda:class="org.camunda.gifting.ConfirmStock">
+      <bpmn:documentation>If enough toys are available, automatically confirms stock status and logs the confirmation.</bpmn:documentation>
+      <bpmn:incoming>Flow_1vuef3z</bpmn:incoming>
+      <bpmn:outgoing>Flow_1alprll</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="Gateway_15omqwk" name="Prep in Parallel">
+      <bpmn:documentation>Starts sled loading and reindeer preparation simultaneously.</bpmn:documentation>
+      <bpmn:incoming>Flow_1alprll</bpmn:incoming>
+      <bpmn:outgoing>Flow_0w7jmsr</bpmn:outgoing>
+      <bpmn:outgoing>Flow_09h86hw</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Activity_0wftvgq" name="Load Sled (Elf)">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="sledLoaded" label="Sled loaded successfully?" type="boolean" />
+        </camunda:formData>
+        <camunda:taskListener event="complete">
+          <camunda:script scriptFormat="javascript">print("Elf confirms the sled is loaded.");</camunda:script>
+        </camunda:taskListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_09h86hw</bpmn:incoming>
+      <bpmn:outgoing>Flow_0argdqt</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Activity_0y8vmau" name="Prepare &#38; Harness (Clerk)">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="harnessDone" label="Reindeer harnessed successfully?" type="boolean" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0w7jmsr</bpmn:incoming>
+      <bpmn:outgoing>Flow_1miudjg</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_11gik3z" name="Prep Done">
+      <bpmn:documentation>Waits until both sled loading and harnessing are completed before proceeding.</bpmn:documentation>
+      <bpmn:incoming>Flow_0argdqt</bpmn:incoming>
+      <bpmn:incoming>Flow_1miudjg</bpmn:incoming>
+      <bpmn:outgoing>Flow_0oz96ei</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateCatchEvent id="Event_0os6mor" name="Travel 10sec">
+      <bpmn:documentation>Simulates Santa’s 10-day (10-second) travel to deliver gifts.</bpmn:documentation>
+      <bpmn:incoming>Flow_0oz96ei</bpmn:incoming>
+      <bpmn:outgoing>Flow_0gazptv</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0662e37">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:scriptTask id="Activity_12fzita" name="Deliver Gifts" scriptFormat="javascript">
+      <bpmn:outgoing>Flow_0vr2q3i</bpmn:outgoing>
+      <bpmn:script>
+        print("Delivering gifts... resetting stock to zero.");
+        execution.setVariable("stockCars", 0);
+        execution.setVariable("stockDolls", 0);
+      </bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:serviceTask id="Activity_1j3r1r9" name="Start Automatic Production" camunda:class="org.camunda.gifting.AutoProduction">
+      <bpmn:documentation>Produces one toy per cycle until enough stock is available.</bpmn:documentation>
+      <bpmn:incoming>Flow_1vcf714</bpmn:incoming>
+      <bpmn:outgoing>Flow_1v18mwi</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:scriptTask id="Activity_1c2zgfb" name="Display Error Message" scriptFormat="javascript">
+      <bpmn:script>
+        print("Error: Production failed! Please inspect workshop and retry.");
+      </bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="Event_1fz3cvj" name="End">
+      <bpmn:incoming>Flow_0i8d0xr</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Event_11uzfe7" name="Recieve Thank You">
+      <bpmn:incoming>Flow_00xu6p6</bpmn:incoming>
+      <bpmn:outgoing>Flow_0i8d0xr</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0bq2v0l" messageRef="Message_ThankYou" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Event_05or23q" name="Notify Grandpa Frost">
+      <bpmn:incoming>Flow_0vr2q3i</bpmn:incoming>
+      <bpmn:outgoing>Flow_00xu6p6</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1xrb8l8" messageRef="Message_ChildsTum" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:boundaryEvent id="Event_1a7gxt4" name="Production Failed" attachedToRef="Activity_1j3r1r9">
+      <bpmn:documentation>Captures production failure events and redirects flow to display an error message.</bpmn:documentation>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0a2bdt6" camunda:errorCodeVariable="" camunda:errorMessageVariable="PRODUCTION_FAILED" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_EnterStock" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_EnterStock" targetRef="Task_EnterChildren" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_EnterChildren" targetRef="Task_CheckStock" />
+    <bpmn:sequenceFlow id="Flow_1x68k5z" sourceRef="Activity_1c2zgfb" targetRef="Task_CheckStock">
+      <bpmn:documentation>This closes the production loop until enough toys are ready.</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0fv4b3b" sourceRef="Task_CheckStock" targetRef="Gateway_089ag7d" />
+    <bpmn:sequenceFlow id="Flow_1vuef3z" name="Yes" sourceRef="Gateway_089ag7d" targetRef="Activity_12thv16">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${enoughStock == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1vcf714" name="No" sourceRef="Gateway_089ag7d" targetRef="Activity_1j3r1r9">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${enoughStock == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1alprll" sourceRef="Activity_12thv16" targetRef="Gateway_15omqwk" />
+    <bpmn:sequenceFlow id="Flow_0w7jmsr" sourceRef="Gateway_15omqwk" targetRef="Activity_0y8vmau" />
+    <bpmn:sequenceFlow id="Flow_09h86hw" sourceRef="Gateway_15omqwk" targetRef="Activity_0wftvgq" />
+    <bpmn:sequenceFlow id="Flow_0argdqt" sourceRef="Activity_0wftvgq" targetRef="Gateway_11gik3z" />
+    <bpmn:sequenceFlow id="Flow_1miudjg" sourceRef="Activity_0y8vmau" targetRef="Gateway_11gik3z" />
+    <bpmn:sequenceFlow id="Flow_0oz96ei" sourceRef="Gateway_11gik3z" targetRef="Event_0os6mor" />
+    <bpmn:sequenceFlow id="Flow_0gazptv" sourceRef="Event_0os6mor" targetRef="Activity_12fzita" />
+    <bpmn:sequenceFlow id="Flow_0vr2q3i" sourceRef="Activity_12fzita" targetRef="Event_05or23q" />
+    <bpmn:sequenceFlow id="Flow_1v18mwi" sourceRef="Activity_1j3r1r9" targetRef="Activity_1c2zgfb" />
+    <bpmn:sequenceFlow id="Flow_0i8d0xr" sourceRef="Event_11uzfe7" targetRef="Event_1fz3cvj" />
+    <bpmn:sequenceFlow id="Flow_00xu6p6" sourceRef="Event_05or23q" targetRef="Event_11uzfe7" />
+  </bpmn:process>
+  <bpmn:process id="Process_07tbkhc" isExecutable="false">
+    <bpmn:endEvent id="Event_1pqb21h" name="End Granpa">
+      <bpmn:incoming>Flow_1qiwa1p</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:scriptTask id="Activity_0klem0f" name="Prepare Gifts">
+      <bpmn:incoming>Flow_1yy8swr</bpmn:incoming>
+      <bpmn:outgoing>Flow_1qiwa1p</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:intermediateThrowEvent id="Event_0ein4ih" name="Send thank you to Santa">
+      <bpmn:incoming>Flow_00x7hai</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yy8swr</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_19ane14" messageRef="Message_ThankYou" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_0s3www8" name="Wait 3 Days">
+      <bpmn:documentation>Simulates Santa’s 10-day (10-second) travel to deliver gifts.</bpmn:documentation>
+      <bpmn:incoming>Flow_09k0gzw</bpmn:incoming>
+      <bpmn:outgoing>Flow_00x7hai</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_0pk2xh7">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:startEvent id="Event_08mbgu9" name="Message from child recieved">
+      <bpmn:outgoing>Flow_09k0gzw</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1flozpz" messageRef="Message_ChildsTum" />
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_1qiwa1p" sourceRef="Activity_0klem0f" targetRef="Event_1pqb21h" />
+    <bpmn:sequenceFlow id="Flow_1yy8swr" sourceRef="Event_0ein4ih" targetRef="Activity_0klem0f" />
+    <bpmn:sequenceFlow id="Flow_00x7hai" sourceRef="Event_0s3www8" targetRef="Event_0ein4ih" />
+    <bpmn:sequenceFlow id="Flow_09k0gzw" sourceRef="Event_08mbgu9" targetRef="Event_0s3www8" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Gifting">
+    <bpmndi:BPMNPlane id="BPMNPlane_Gifting" bpmnElement="Collaboration_1h2zavw">
+      <bpmndi:BPMNShape id="Participant_0hcdn4c_di" bpmnElement="Participant_0hcdn4c" isHorizontal="true">
+        <dc:Bounds x="159" y="80" width="2221" height="620" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="210" y="270" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="199" y="306" width="59" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterStock_di" bpmnElement="Task_EnterStock">
+        <dc:Bounds x="310" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterChildren_di" bpmnElement="Task_EnterChildren">
+        <dc:Bounds x="460" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckStock_di" bpmnElement="Task_CheckStock">
+        <dc:Bounds x="610" y="250" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_089ag7d_di" bpmnElement="Gateway_089ag7d" isMarkerVisible="true">
+        <dc:Bounds x="765" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="715" y="323" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_12thv16_di" bpmnElement="Activity_12thv16">
+        <dc:Bounds x="870" y="250" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_15omqwk_di" bpmnElement="Gateway_15omqwk">
+        <dc:Bounds x="1025" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1092" y="280" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0wftvgq_di" bpmnElement="Activity_0wftvgq">
+        <dc:Bounds x="1140" y="170" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0y8vmau_di" bpmnElement="Activity_0y8vmau">
+        <dc:Bounds x="1150" y="360" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_11gik3z_di" bpmnElement="Gateway_11gik3z">
+        <dc:Bounds x="1305" y="263" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1224" y="278" width="53" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0os6mor_di" bpmnElement="Event_0os6mor">
+        <dc:Bounds x="1422" y="270" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1409" y="313" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_12fzita_di" bpmnElement="Activity_12fzita">
+        <dc:Bounds x="1530" y="248" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1j3r1r9_di" bpmnElement="Activity_1j3r1r9">
+        <dc:Bounds x="870" y="480" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1c2zgfb_di" bpmnElement="Activity_1c2zgfb">
+        <dc:Bounds x="1030" y="480" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1fz3cvj_di" bpmnElement="Event_1fz3cvj">
+        <dc:Bounds x="2182" y="270" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2190" y="313" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_11uzfe7_di" bpmnElement="Event_11uzfe7">
+        <dc:Bounds x="1982" y="270" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1963" y="232.5" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_05or23q_di" bpmnElement="Event_05or23q">
+        <dc:Bounds x="1792" y="270" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1773" y="232.5" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1a7gxt4_di" bpmnElement="Event_1a7gxt4">
+        <dc:Bounds x="952" y="522" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1000" y="530" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="246" y="288" />
+        <di:waypoint x="310" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="410" y="290" />
+        <di:waypoint x="460" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="560" y="290" />
+        <di:waypoint x="610" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x68k5z_di" bpmnElement="Flow_1x68k5z">
+        <di:waypoint x="1080" y="560" />
+        <di:waypoint x="1080" y="640" />
+        <di:waypoint x="660" y="640" />
+        <di:waypoint x="660" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fv4b3b_di" bpmnElement="Flow_0fv4b3b">
+        <di:waypoint x="710" y="290" />
+        <di:waypoint x="765" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vuef3z_di" bpmnElement="Flow_1vuef3z">
+        <di:waypoint x="790" y="265" />
+        <di:waypoint x="790" y="180" />
+        <di:waypoint x="920" y="180" />
+        <di:waypoint x="920" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="846" y="162" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vcf714_di" bpmnElement="Flow_1vcf714">
+        <di:waypoint x="790" y="315" />
+        <di:waypoint x="790" y="520" />
+        <di:waypoint x="870" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="798" y="415" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1alprll_di" bpmnElement="Flow_1alprll">
+        <di:waypoint x="970" y="290" />
+        <di:waypoint x="1025" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0w7jmsr_di" bpmnElement="Flow_0w7jmsr">
+        <di:waypoint x="1050" y="315" />
+        <di:waypoint x="1050" y="400" />
+        <di:waypoint x="1150" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09h86hw_di" bpmnElement="Flow_09h86hw">
+        <di:waypoint x="1050" y="265" />
+        <di:waypoint x="1050" y="210" />
+        <di:waypoint x="1140" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0argdqt_di" bpmnElement="Flow_0argdqt">
+        <di:waypoint x="1240" y="210" />
+        <di:waypoint x="1330" y="210" />
+        <di:waypoint x="1330" y="263" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1miudjg_di" bpmnElement="Flow_1miudjg">
+        <di:waypoint x="1250" y="400" />
+        <di:waypoint x="1330" y="400" />
+        <di:waypoint x="1330" y="313" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0oz96ei_di" bpmnElement="Flow_0oz96ei">
+        <di:waypoint x="1355" y="288" />
+        <di:waypoint x="1422" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0gazptv_di" bpmnElement="Flow_0gazptv">
+        <di:waypoint x="1458" y="288" />
+        <di:waypoint x="1530" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vr2q3i_di" bpmnElement="Flow_0vr2q3i">
+        <di:waypoint x="1630" y="288" />
+        <di:waypoint x="1792" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1v18mwi_di" bpmnElement="Flow_1v18mwi">
+        <di:waypoint x="970" y="520" />
+        <di:waypoint x="1030" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0i8d0xr_di" bpmnElement="Flow_0i8d0xr">
+        <di:waypoint x="2018" y="288" />
+        <di:waypoint x="2182" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00xu6p6_di" bpmnElement="Flow_00xu6p6">
+        <di:waypoint x="1828" y="288" />
+        <di:waypoint x="1982" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_0awjt0a_di" bpmnElement="Participant_0awjt0a" isHorizontal="true">
+        <dc:Bounds x="260" y="790" width="1340" height="530" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1pqb21h_di" bpmnElement="Event_1pqb21h">
+        <dc:Bounds x="1382" y="1032" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1370" y="1075" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0klem0f_di" bpmnElement="Activity_0klem0f">
+        <dc:Bounds x="1060" y="1010" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ein4ih_di" bpmnElement="Event_0ein4ih">
+        <dc:Bounds x="782" y="1032" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="756" y="1075" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1ntvr6m" bpmnElement="Event_0s3www8">
+        <dc:Bounds x="612" y="1032" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="601" y="1075" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_08mbgu9_di" bpmnElement="Event_08mbgu9">
+        <dc:Bounds x="392" y="1032" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="375" y="1075" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1qiwa1p_di" bpmnElement="Flow_1qiwa1p">
+        <di:waypoint x="1160" y="1050" />
+        <di:waypoint x="1382" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yy8swr_di" bpmnElement="Flow_1yy8swr">
+        <di:waypoint x="818" y="1050" />
+        <di:waypoint x="1060" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00x7hai_di" bpmnElement="Flow_00x7hai">
+        <di:waypoint x="648" y="1050" />
+        <di:waypoint x="782" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09k0gzw_di" bpmnElement="Flow_09k0gzw">
+        <di:waypoint x="428" y="1050" />
+        <di:waypoint x="612" y="1050" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0mq6x9f_di" bpmnElement="Flow_0mq6x9f">
+        <di:waypoint x="1810" y="306" />
+        <di:waypoint x="1810" y="730" />
+        <di:waypoint x="410" y="730" />
+        <di:waypoint x="410" y="1032" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="412" y="826" width="75" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_012owcg_di" bpmnElement="Flow_012owcg">
+        <di:waypoint x="800" y="1032" />
+        <di:waypoint x="800" y="840" />
+        <di:waypoint x="2000" y="840" />
+        <di:waypoint x="2000" y="306" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1363" y="822" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
